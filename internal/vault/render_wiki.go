@@ -845,7 +845,7 @@ func createCodeSmellsArticle(
 			sections = append(sections, fmt.Sprintf(
 				"- %s · %s",
 				toSourceWikiLink(topic, fromDir, entry.RelativePath, entry.Label),
-				entry.FilePath,
+				literalPath(entry.FilePath),
 			))
 		}
 		sections = append(sections, "")
@@ -989,7 +989,7 @@ func renderGroupedLinks(groups map[string][]string, emptyMessage string) []strin
 
 	lines := make([]string, 0)
 	for _, directoryPath := range sortedMapKeys(groups) {
-		lines = append(lines, "### "+directoryPath)
+		lines = append(lines, "### "+literalPath(directoryPath))
 		lines = append(lines, groups[directoryPath]...)
 		lines = append(lines, "")
 	}
@@ -1027,4 +1027,11 @@ func sortStrings(values []string) []string {
 	ordered := append([]string(nil), values...)
 	sort.Strings(ordered)
 	return ordered
+}
+
+func literalPath(s string) string {
+	if strings.Contains(s, "[[") {
+		return "`" + s + "`"
+	}
+	return s
 }

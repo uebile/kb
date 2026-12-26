@@ -263,3 +263,14 @@ func TestPathHelpersHandleEmptyInputs(t *testing.T) {
 		t.Fatalf("unexpected empty directory index path %q", got)
 	}
 }
+
+func TestCatchAllRouteIsNotANestedWikiLink(t *testing.T) {
+	raw := "app/[id]/[[...slug]]"
+	got := vault.GetRawDirectoryIndexPath(raw)
+	if got != "raw/codebase/indexes/directories/app/%5Bid%5D/%5B%5B...slug%5D%5D.md" || got == vault.GetRawDirectoryIndexPath("app/%5Bid%5D/[[...slug]]") {
+		t.Fatal(got)
+	}
+	if link := vault.ToTopicWikiLink("sample", got, raw); link != "[[sample/raw/codebase/indexes/directories/app/%5Bid%5D/%5B%5B...slug%5D%5D|app/［id］/［［...slug］］]]" {
+		t.Fatal(link)
+	}
+}

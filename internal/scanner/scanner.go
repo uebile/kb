@@ -207,6 +207,10 @@ func supportedLanguage(filePath string) (models.SupportedLanguage, bool) {
 		return models.LangGo, true
 	case strings.HasSuffix(filePath, ".rs"):
 		return models.LangRust, true
+	case strings.HasSuffix(filePath, ".py"):
+		return models.LangPython, true
+	case strings.HasSuffix(filePath, ".kt"), strings.HasSuffix(filePath, ".kts"):
+		return models.LangKotlin, true
 	case strings.HasSuffix(filePath, ".java"):
 		return models.LangJava, true
 	default:

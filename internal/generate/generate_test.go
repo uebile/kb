@@ -260,6 +260,7 @@ func TestNewRunnerRegistersJavaAdapterInExpectedOrder(t *testing.T) {
 		"adapter.GoAdapter",
 		"adapter.RustAdapter",
 		"adapter.JavaAdapter",
+		"adapter.SourceAdapter",
 	}
 
 	if !reflect.DeepEqual(got, want) {
@@ -276,6 +277,7 @@ func TestRunnerWithDefaultsIncludesJavaAdapterWhenAdaptersUnset(t *testing.T) {
 		"adapter.GoAdapter",
 		"adapter.RustAdapter",
 		"adapter.JavaAdapter",
+		"adapter.SourceAdapter",
 	}
 
 	if !reflect.DeepEqual(got, want) {

@@ -168,7 +168,7 @@ func TestScanWorkspaceIgnoresUnsupportedExtensions(t *testing.T) {
 
 	rootPath := t.TempDir()
 
-	writeTestFile(t, rootPath, "src/index.py", "print('ignored')\n")
+	writeTestFile(t, rootPath, "src/index.lua", "print('ignored')\n")
 	writeTestFile(t, rootPath, "src/index.rb", "puts 'ignored'\n")
 	writeTestFile(t, rootPath, "src/index.md", "# ignored\n")
 

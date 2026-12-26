@@ -28,6 +28,10 @@ func addFrontmatterLinks(state vaultState, incoming map[string]map[string]struct
 		links := resolve.FrontmatterLinks(file.frontmatter)
 		for _, key := range sortedKeys(links) {
 			for _, target := range links[key] {
+				// Generated file paths and derived titles contain literal optional catch-all segments.
+				if (key == "source_path" || key == "title") && strings.Contains("/"+file.relativePath, "/raw/codebase/") && strings.HasPrefix(target, "...") && !strings.Contains(target, "/") {
+					continue
+				}
 				resolved := state.resolveTarget(target, false)
 				switch {
 				case resolved == nil:

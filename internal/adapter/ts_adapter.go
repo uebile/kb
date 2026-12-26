@@ -1199,7 +1199,7 @@ func resolveRelativeImportFile(
 	fileByAbsolutePath map[string]models.ScannedSourceFile,
 ) (models.ScannedSourceFile, bool) {
 	if !strings.HasPrefix(moduleSpecifier, ".") {
-		return models.ScannedSourceFile{}, false
+		return resolvePathAlias(file, moduleSpecifier, fileByAbsolutePath)
 	}
 
 	resolvedSpecifierPath, err := filepath.Abs(filepath.Join(filepath.Dir(file.AbsolutePath), moduleSpecifier))

@@ -730,6 +730,8 @@ Print build version metadata.
 | TypeScript | `.ts`, `.tsx` | `tree-sitter` | syntactic           |
 | JavaScript | `.js`, `.jsx` | `tree-sitter` | syntactic           |
 | Go         | `.go`         | `tree-sitter` | syntactic           |
+| Python | `.py` | `tree-sitter` | syntactic |
+| Kotlin | `.kt`, `.kts` | `tree-sitter` | syntactic |
 
 Want to add a language? See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-new-language-adapter).
 
@@ -862,7 +864,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for code style, testing requirements, and
 
 `kb` is MIT-licensed and built in the open. We welcome contributions of all kinds:
 
-- **Language adapters** -- Add support for Python, Rust, Java, or any language with a tree-sitter grammar
+- **Language adapters** -- Add support for any language with a tree-sitter grammar
 - **File converters** -- Add support for new file formats in the converter registry
 - **New code smell detectors** -- The metrics engine is designed to be extended
 - **Wiki article templates** -- Better starter articles mean better vaults out of the box
@@ -875,3 +877,23 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines.
 ## License
 
 MIT -- see [LICENSE](LICENSE).
+
+### Local analysis extensions
+
+Python declarations keep decorators and async signatures. Kotlin declarations
+keep annotations, modifiers, and base types. The index connects unambiguous
+local imports and direct calls, including explicit Java/Kotlin class imports.
+Kotlin scripts are parsed without executing Gradle. A parse warning means
+that the index for that file is partial. Dynamic dispatch, compiler plugins,
+generated sources, overload resolution and dependency injection may hide uses.
+Treat complexity, impact, and apparently unused declarations as review hints.
+
+For JS and TS the nearest tsconfig.json or jsconfig.json supplies inline
+compilerOptions.paths and baseUrl, including JSON comments, a single wildcard
+and ordered fallbacks. Only already scanned destinations are linked. Inherited
+configs and package resolution require separate verification.
+
+To review upstream changes, run `sh scripts/review-upstream.sh`. The script
+fetches the original branch into a remote-tracking ref without merging,
+rebasing, checking out files, or publishing. Review changes and run
+`make verify` before deciding whether to integrate them.

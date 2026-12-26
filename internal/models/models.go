@@ -18,12 +18,14 @@ const (
 	// LangRust represents Rust source files.
 	LangRust SupportedLanguage = "rust"
 	// LangJava represents Java source files.
-	LangJava SupportedLanguage = "java"
+	LangJava   SupportedLanguage = "java"
+	LangPython SupportedLanguage = "python"
+	LangKotlin SupportedLanguage = "kotlin"
 )
 
 // SupportedLanguages returns every supported language constant in stable order.
 func SupportedLanguages() []SupportedLanguage {
-	return []SupportedLanguage{LangTS, LangTSX, LangJS, LangJSX, LangGo, LangRust, LangJava}
+	return []SupportedLanguage{LangTS, LangTSX, LangJS, LangJSX, LangGo, LangRust, LangJava, LangPython, LangKotlin}
 }
 
 // SupportedLanguageNames returns every supported language name in stable order.

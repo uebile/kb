@@ -246,6 +246,9 @@ func StripMarkdownExtension(documentPath string) string {
 func ToTopicWikiLink(topicSlug, documentPath, label string) string {
 	target := fmt.Sprintf("%s/%s", topicSlug, StripMarkdownExtension(documentPath))
 	if label != "" {
+		if strings.Contains(target, "/raw/codebase/") {
+			label = strings.NewReplacer("[", "［", "]", "］").Replace(label)
+		}
 		return fmt.Sprintf("[[%s|%s]]", target, label)
 	}
 
@@ -338,7 +341,8 @@ func hasWindowsDrivePrefix(value string) bool {
 }
 
 func normalizeDocumentPathSegment(value string) string {
-	return strings.TrimLeft(ToPosixPath(value), "/")
+	// Literal brackets in dynamic route names must not start nested wiki links.
+	return strings.NewReplacer("%", "%25", "[", "%5B", "]", "%5D").Replace(strings.TrimLeft(ToPosixPath(value), "/"))
 }
 
 func splitComparablePath(value string) (drive string, parts []string, absolute bool) {

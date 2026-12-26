@@ -77,6 +77,7 @@ func newRunner() runner {
 			adapter.GoAdapter{},
 			adapter.RustAdapter{},
 			adapter.JavaAdapter{},
+			adapter.SourceAdapter{},
 		},
 		normalizeGraph:  graph.NormalizeGraph,
 		computeMetrics:  metrics.ComputeMetrics,
@@ -238,6 +239,7 @@ func (r runner) GenerateWithObserver(ctx context.Context, opts models.GenerateOp
 
 	r.emitStageStarted(ctx, "normalize", 0, "parsed_files", len(parsedFiles))
 	stageStartedAt = r.now()
+	adapter.LinkJVMImports(parsedFiles)
 	graphSnapshot := r.normalizeGraph(target.RootPath, parsedFiles)
 	timings.NormalizeMillis = elapsedMillis(r.now().Sub(stageStartedAt))
 	r.emitStageCompleted(
@@ -379,6 +381,7 @@ func (r runner) withDefaults() runner {
 			adapter.GoAdapter{},
 			adapter.RustAdapter{},
 			adapter.JavaAdapter{},
+			adapter.SourceAdapter{},
 		}
 	}
 	if r.normalizeGraph == nil {
