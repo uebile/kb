@@ -21,6 +21,7 @@ func (SourceAdapter) Supports(lang models.SupportedLanguage) bool {
 }
 
 type sourceUnit struct {
+	lines []int
 	models.ParsedFile
 	module   string
 	bindings []sourceBinding
@@ -41,6 +42,8 @@ func (a SourceAdapter) ParseFilesWithProgress(files []models.ScannedSourceFile, 
 			p.Close()
 		}
 	}()
+	var fallback secondPass
+	defer fallback.close()
 	units := make([]sourceUnit, 0, len(files))
 	for _, f := range files {
 		if !a.Supports(f.Language) {
@@ -57,7 +60,7 @@ func (a SourceAdapter) ParseFilesWithProgress(files []models.ScannedSourceFile, 
 			}
 			parsers[f.Language] = p
 		}
-		u, err := parseSourceUnit(f, parsers[f.Language])
+		u, err := parseSourceUnit(f, parsers[f.Language], &fallback)
 		if err != nil {
 			return nil, err
 		}
@@ -69,7 +72,7 @@ func (a SourceAdapter) ParseFilesWithProgress(files []models.ScannedSourceFile, 
 	return resolveUnits(units), nil
 }
 
-func parseSourceUnit(f models.ScannedSourceFile, p *ts.Parser) (sourceUnit, error) {
+func parseSourceUnit(f models.ScannedSourceFile, p *ts.Parser, fallback *secondPass) (sourceUnit, error) {
 	u := sourceUnit{globals: make(map[string]string)}
 	u.File = models.GraphFile{ID: createFileID(f.RelativePath), NodeType: "file", FilePath: f.RelativePath, Language: f.Language}
 	src, err := os.ReadFile(f.AbsolutePath)
@@ -82,6 +85,19 @@ func parseSourceUnit(f models.ScannedSourceFile, p *ts.Parser) (sourceUnit, erro
 	}
 	defer tree.Close()
 	root := tree.RootNode()
+	if root.HasError() && f.Language == models.LangKotlin && strings.HasSuffix(f.RelativePath, ".kt") {
+		t, original, lines, e := fallback.retry(f.Language, src, p)
+		if e != nil {
+			return u, e
+		}
+		if t != nil {
+			defer t.Close()
+			root = t.RootNode()
+			src = original
+			u.lines = lines
+			u.File.SyntaxVerified = true
+		}
+	}
 	if root.HasError() {
 		u.Diagnostics = append(u.Diagnostics, models.StructuredDiagnostic{Code: strings.ToUpper(string(f.Language)) + "_PARSE_ERROR", Severity: models.SeverityWarning, Stage: models.StageParse, FilePath: f.RelativePath, Language: f.Language, Message: "Partial syntax tree. Verify declarations in source."})
 	}
@@ -147,7 +163,7 @@ func (u *sourceUnit) declare(n *ts.Node, src []byte, kind string, parent int) in
 	if u.File.Language == models.LangKotlin {
 		exported = parent < 0 && !strings.Contains(sig, "private ")
 	}
-	s := models.SymbolNode{NodeType: "symbol", FilePath: u.File.FilePath, Name: text, Language: u.File.Language, SymbolKind: kind, StartLine: int(start.StartPosition().Row) + 1, EndLine: int(n.EndPosition().Row) + 1, Signature: sig, Exported: exported}
+	s := models.SymbolNode{NodeType: "symbol", FilePath: u.File.FilePath, Name: text, Language: u.File.Language, SymbolKind: kind, StartLine: u.sourceLine(start.StartByte(), start.StartPosition().Row), EndLine: u.sourceLine(n.EndByte(), n.EndPosition().Row), Signature: sig, Exported: exported}
 	if kind == "function" {
 		s.CyclomaticComplexity = 1
 		if parent >= 0 && u.Symbols[parent].SymbolKind == "class" {

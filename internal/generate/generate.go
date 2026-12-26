@@ -303,7 +303,9 @@ func (r runner) GenerateWithObserver(ctx context.Context, opts models.GenerateOp
 			DetectedLanguages:     detectedLanguages,
 			SelectedAdapters:      selectedAdapterNames,
 			FilesScanned:          len(scannedWorkspace.Files),
+			Coverage:              fileCoverage(scannedWorkspace.Files, graphSnapshot),
 			FilesParsed:           len(graphSnapshot.Files),
+			VerifiedFiles:         verifiedPaths(graphSnapshot),
 			FilesSkipped:          len(scannedWorkspace.Files) - len(graphSnapshot.Files),
 			SymbolsExtracted:      len(graphSnapshot.Symbols),
 			RelationsEmitted:      len(graphSnapshot.Relations),
@@ -359,7 +361,9 @@ func (r runner) GenerateWithObserver(ctx context.Context, opts models.GenerateOp
 		DetectedLanguages:     detectedLanguages,
 		SelectedAdapters:      selectedAdapterNames,
 		FilesScanned:          len(scannedWorkspace.Files),
+		Coverage:              fileCoverage(scannedWorkspace.Files, graphSnapshot),
 		FilesParsed:           len(graphSnapshot.Files),
+		VerifiedFiles:         verifiedPaths(graphSnapshot),
 		FilesSkipped:          len(scannedWorkspace.Files) - len(graphSnapshot.Files),
 		SymbolsExtracted:      len(graphSnapshot.Symbols),
 		RelationsEmitted:      len(graphSnapshot.Relations),
@@ -675,4 +679,14 @@ func eventFields(attrs ...any) map[string]any {
 	}
 
 	return fields
+}
+
+func verifiedPaths(g models.GraphSnapshot) []string {
+	var result []string
+	for _, f := range g.Files {
+		if f.SyntaxVerified {
+			result = append(result, f.FilePath)
+		}
+	}
+	return result
 }

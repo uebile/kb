@@ -115,13 +115,15 @@ func (adapter TSAdapter) ParseFilesWithProgress(
 		fileByAbsolutePath[normalizedPath] = file
 	}
 
+	var fallback secondPass
+	defer fallback.close()
 	parsedEntries := make([]parsedTSFile, 0, len(orderedFiles))
 	for _, file := range orderedFiles {
 		if !adapter.Supports(file.Language) {
 			return nil, fmt.Errorf("parse %s: unsupported language %q", file.RelativePath, file.Language)
 		}
 
-		entry, err := parseTSFile(file, fileByAbsolutePath)
+		entry, err := parseTSFile(file, fileByAbsolutePath, &fallback)
 		if err != nil {
 			return nil, err
 		}
@@ -298,7 +300,7 @@ func (adapter TSAdapter) ParseFilesWithProgress(
 
 func parseTSFile(
 	file models.ScannedSourceFile,
-	fileByAbsolutePath map[string]models.ScannedSourceFile,
+	fileByAbsolutePath map[string]models.ScannedSourceFile, fallback *secondPass,
 ) (parsedTSFile, error) {
 	source, err := os.ReadFile(file.AbsolutePath)
 	if err != nil {
@@ -343,6 +345,17 @@ func parseTSFile(
 		return parsedTSFile{}, fmt.Errorf("parse TS/JS source %s: missing root node", file.RelativePath)
 	}
 
+	if root.HasError() {
+		t, _, _, e := fallback.retry(file.Language, source, parser)
+		if e != nil {
+			return entry, e
+		}
+		if t != nil {
+			defer t.Close()
+			root = t.RootNode()
+			entry.fileNode.SyntaxVerified = true
+		}
+	}
 	if root.HasError() {
 		entry.diagnostics = append(entry.diagnostics, createTSParseDiagnostic(file, root.ToSexp()))
 		return entry, nil

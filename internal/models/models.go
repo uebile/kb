@@ -151,12 +151,13 @@ type StructuredDiagnostic struct {
 
 // GraphFile represents a parsed source file in the graph snapshot.
 type GraphFile struct {
-	ID        string            `json:"id"`
-	NodeType  string            `json:"nodeType"`
-	FilePath  string            `json:"filePath"`
-	Language  SupportedLanguage `json:"language"`
-	ModuleDoc string            `json:"moduleDoc,omitempty"`
-	SymbolIDs []string          `json:"symbolIds"`
+	SyntaxVerified bool              `json:"syntaxVerified,omitempty"`
+	ID             string            `json:"id"`
+	NodeType       string            `json:"nodeType"`
+	FilePath       string            `json:"filePath"`
+	Language       SupportedLanguage `json:"language"`
+	ModuleDoc      string            `json:"moduleDoc,omitempty"`
+	SymbolIDs      []string          `json:"symbolIds"`
 }
 
 // SymbolNode represents a symbol declaration discovered in a file.
@@ -316,8 +317,19 @@ type GenerationTimings struct {
 	TotalMillis          int64 `json:"totalMillis"`
 }
 
+// FileCoverage separates structural inclusion from syntax completeness.
+type FileCoverage struct {
+	Path     string `json:"path"`
+	Status   string `json:"status"`
+	Indexed  bool   `json:"indexed"`
+	Verified bool   `json:"verified"`
+	Line     int    `json:"line,omitempty"`
+}
+
 // GenerationSummary reports the outcome of a generation run.
 type GenerationSummary struct {
+	Coverage              []FileCoverage         `json:"coverage,omitempty"`
+	VerifiedFiles         []string               `json:"verifiedFiles,omitempty"`
 	Command               string                 `json:"command"`
 	RootPath              string                 `json:"rootPath"`
 	VaultPath             string                 `json:"vaultPath"`
